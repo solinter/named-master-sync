@@ -1,0 +1,11 @@
+---
+# Provision the DNS master: inotify-tools + watcher (master sync is a provision task).
+# Usage: ansible-playbook -i inventory.yml playbooks/provision_master.yml
+
+- name: Provision named master with inotify watcher
+  hosts: named_masters
+  become: true
+  vars:
+    named_provision_master: true
+  roles:
+    - role: named_sync

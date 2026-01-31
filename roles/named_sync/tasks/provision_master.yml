@@ -1,0 +1,37 @@
+---
+# Provision the DNS master: inotify-tools + watcher script + systemd service.
+# BIND (named) is not installed here; assume it is already configured.
+
+- name: Install inotify-tools (Debian)
+  ansible.builtin.apt:
+    name: inotify-tools
+    state: present
+    update_cache: true
+  when: ansible_os_family == "Debian"
+
+- name: Install inotify-tools (Red Hat / CentOS)
+  ansible.builtin.package:
+    name: inotify-tools
+    state: present
+  when: ansible_os_family == "RedHat"
+
+- name: Deploy inotify watcher script
+  ansible.builtin.template:
+    src: named_inotify_watch.sh.j2
+    dest: "{{ named_inotify_watch_script_path }}/named_inotify_watch.sh"
+    mode: "0755"
+    owner: "{{ named_watcher_user }}"
+    group: "{{ named_watcher_group }}"
+
+- name: Deploy named-inotify-watch systemd service
+  ansible.builtin.template:
+    src: named-inotify-watch.service.j2
+    dest: /etc/systemd/system/named-inotify-watch.service
+    mode: "0644"
+
+- name: Start and enable named-inotify-watch
+  ansible.builtin.systemd:
+    name: named-inotify-watch
+    state: started
+    enabled: true
+    daemon_reload: true

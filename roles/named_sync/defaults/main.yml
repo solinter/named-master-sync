@@ -1,0 +1,27 @@
+---
+# When true, run provision tasks (inotify watcher on master). When false, run sync tasks (copy zones to remote).
+named_provision_master: false
+
+# --- Provision (master) ---
+# Paths to watch: /etc (for named.conf) and /var/named/domains (zone files)
+named_inotify_watch_paths:
+  - "/etc"
+  - "/var/named/domains"
+named_inotify_trigger_paths:
+  - "/etc/named.conf"
+  - "/var/named/domains"
+
+named_sync_remote_hosts: "named_slaves"
+named_sync_playbook_project_path: "/opt/named-master-sync"
+named_sync_playbook_file: "playbooks/sync_zones_to_remote.yml"
+named_sync_inventory_path: "inventory.yml"
+named_inotify_watch_script_path: "/usr/local/bin"
+named_watcher_user: "root"
+named_watcher_group: "root"
+
+# --- Sync (remote) ---
+# Copy /etc/named.conf and /var/named/domains/ from master to remote
+named_master_named_conf: "/etc/named.conf"
+named_master_domains_dir: "/var/named/domains"
+named_remote_named_conf: "/etc/named.conf"
+named_remote_domains_dir: "/var/named/domains"

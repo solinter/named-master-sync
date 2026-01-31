@@ -1,1 +1,85 @@
 # named-master-sync
+
+Single Ansible role and playbooks to **provision** a named master (inotify watcher) and **sync** zones to a remote server when config changes.
+
+## Overview
+
+One role **`named_sync`** with two modes:
+
+1. **Provision (master)** – `named_provision_master: true`  
+   - Installs inotify-tools (BIND is not installed).  
+   - Deploys watcher script and systemd service.  
+   - Watches **`/etc/named.conf`** and **`/var/named/domains/`**; on change runs the sync playbook.
+
+2. **Sync (remote)** – default when `named_provision_master` is false  
+   - Ensures named9 is installed on the remote.  
+   - Copies **`/etc/named.conf`** and **`/var/named/domains/`** from the master to the remote.
+
+## Supported platforms
+
+- **Debian / Ubuntu** – named service `bind9`.
+- **CentOS / RHEL 7, 8, 9** – EPEL for inotify-tools; named service `named`. Default paths `/etc/named.conf`, `/var/named/domains/`.
+
+## Layout
+
+- **`roles/named_sync`** – Single role:
+  - **Provision task** (`tasks/provision_master.yml`): inotify-tools, watcher script, systemd service.
+  - **Sync task** (`tasks/sync_zones.yml`): install named on remote, copy named.conf and domains dir.
+- **`playbooks/provision_master.yml`** – Applies role to `named_masters` with `named_provision_master: true`.
+- **`playbooks/sync_zones_to_remote.yml`** – Applies role to `named_slaves` (sync only); run by the watcher on change or manually.
+
+## Quick start
+
+### 1. Prepare inventory
+
+```bash
+cp inventory.example.yml inventory.yml
+# Edit: set named_masters and named_slaves hosts and ansible_host.
+```
+
+### 2. Deploy this repo on the master
+
+The watcher runs the sync playbook from this repo on the master. Deploy it there and set the path:
+
+```yaml
+named_masters:
+  hosts:
+    dns-master:
+      ansible_host: 192.168.1.10
+      named_sync_playbook_project_path: /opt/named-master-sync
+```
+
+### 3. Provision the master
+
+```bash
+ansible-playbook -i inventory.yml playbooks/provision_master.yml
+```
+
+This runs the **provision** task: inotify-tools, watcher, systemd. Ensure BIND and your config (`/etc/named.conf`, `/var/named/domains/`) are already on the master.
+
+### 4. Sync manually (optional)
+
+```bash
+cd /opt/named-master-sync
+ansible-playbook -i inventory.yml playbooks/sync_zones_to_remote.yml
+```
+
+The watcher runs this automatically when `/etc/named.conf` or `/var/named/domains/` changes.
+
+## Variables
+
+- **Mode:** `named_provision_master` – when true, run provision tasks; when false, run sync tasks (default: false).
+
+- **Provision (master):**  
+  `named_inotify_watch_paths`, `named_inotify_trigger_paths`, `named_sync_playbook_project_path`, `named_sync_playbook_file`, `named_sync_inventory_path`, `named_inotify_watch_script_path`, `named_watcher_user`, `named_watcher_group`.
+
+- **Sync (remote):**  
+  `named_master_named_conf`, `named_master_domains_dir`, `named_remote_named_conf`, `named_remote_domains_dir`, `named_sync_remote_hosts`.
+
+See **`roles/named_sync/defaults/main.yml`** for defaults.
+
+## Requirements
+
+- Debian, Ubuntu, CentOS 7/8/9, or RHEL.
+- Master: Ansible installed so the watcher can run `ansible-playbook`.
+- SSH from master to remote(s); key-based auth and sudo recommended.
