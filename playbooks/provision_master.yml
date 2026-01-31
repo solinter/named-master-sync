@@ -1,9 +1,11 @@
 ---
-# Provision the DNS master: inotify-tools + watcher (master sync is a provision task).
-# Usage: ansible-playbook -i inventory.yml playbooks/provision_master.yml
+# Provision the DNS master on localhost: inotify-tools + watcher.
+# Run from the master machine (no inventory required).
+# Usage: ansible-playbook playbooks/provision_master.yml
 
 - name: Provision named master with inotify watcher
-  hosts: named_masters
+  hosts: localhost
+  connection: local
   become: true
   vars:
     named_provision_master: true
