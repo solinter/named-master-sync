@@ -3,13 +3,13 @@
 named_provision_master: false
 
 # --- Provision (master) ---
-# Paths to watch: /etc (for named.conf) and /var/named/domains (zone files)
+# Paths to watch: /etc (for named.conf) and /var/named (zone files)
 named_inotify_watch_paths:
   - "/etc"
-  - "/var/named/domains"
+  - "/var/named"
 named_inotify_trigger_paths:
   - "/etc/named.conf"
-  - "/var/named/domains"
+  - "/var/named"
 
 named_sync_remote_hosts: "named_slaves"
 named_sync_playbook_project_path: "/opt/named-master-sync"
@@ -24,8 +24,8 @@ named_watcher_user: "root"
 named_watcher_group: "root"
 
 # --- Sync (remote) ---
-# Copy /etc/named.conf and /var/named/domains/ from master to remote
+# Copy /etc/named.conf and /var/named/ from master to remote
 named_master_named_conf: "/etc/named.conf"
-named_master_domains_dir: "/var/named/domains"
+named_master_domains_dir: "/var/named"
 named_remote_named_conf: "/etc/named.conf"
-named_remote_domains_dir: "/var/named/domains"
+named_remote_domains_dir: "/var/named"

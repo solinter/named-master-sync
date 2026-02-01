@@ -9,16 +9,16 @@ One role **`named_sync`** with two modes:
 1. **Provision (master)** – `named_provision_master: true`  
    - Installs inotify-tools (BIND is not installed).  
    - Deploys watcher script and systemd service.  
-   - Watches **`/etc/named.conf`** and **`/var/named/domains/`**; on change runs the sync playbook.
+   - Watches **`/etc/named.conf`** and **`/var/named/`**; on change runs the sync playbook.
 
 2. **Sync (remote)** – default when `named_provision_master` is false  
    - Ensures named9 is installed on the remote.  
-   - Copies **`/etc/named.conf`** and **`/var/named/domains/`** from the master to the remote.
+   - Copies **`/etc/named.conf`** and **`/var/named/`** from the master to the remote.
 
 ## Supported platforms
 
 - **Debian / Ubuntu** – named service `bind9`.
-- **CentOS / RHEL 7, 8, 9** – EPEL for inotify-tools; named service `named`. Default paths `/etc/named.conf`, `/var/named/domains/`.
+- **CentOS / RHEL 7, 8, 9** – EPEL for inotify-tools; named service `named`. Default paths `/etc/named.conf`, `/var/named/`.
 
 ## Layout
 
@@ -39,7 +39,7 @@ cd /opt/named-master-sync
 ansible-playbook playbooks/provision_master.yml
 ```
 
-The playbook runs on **localhost** (no inventory file needed). It installs inotify-tools, deploys the watcher script, and starts the systemd service. Ensure BIND and your config (`/etc/named.conf`, `/var/named/domains/`) are already in place.
+The playbook runs on **localhost** (no inventory file needed). It installs inotify-tools, deploys the watcher script, and starts the systemd service. Ensure BIND and your config (`/etc/named.conf`, `/var/named/`) are already in place.
 
 ### 2. Prepare inventory and SSH (for sync)
 
@@ -65,7 +65,7 @@ cd /opt/named-master-sync
 ansible-playbook -i inventory.yml playbooks/sync_zones_to_remote.yml
 ```
 
-The watcher runs this automatically when `/etc/named.conf` or `/var/named/domains/` changes.
+The watcher runs this automatically when `/etc/named.conf` or `/var/named/` changes.
 
 ## Variables
 

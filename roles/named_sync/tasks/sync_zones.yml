@@ -1,5 +1,5 @@
 ---
-# Sync zones to remote: ensure named installed, copy named.conf and /var/named/domains/ from master.
+# Sync zones to remote: ensure named installed, copy named.conf and /var/named/ from master.
 
 - name: Install named9 (BIND9) on remote (Debian)
   ansible.builtin.apt:
