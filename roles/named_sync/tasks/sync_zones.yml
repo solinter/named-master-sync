@@ -62,7 +62,7 @@
     path: "{{ named_remote_domains_dir }}"
     state: directory
     recurse: true
-    owner: root
+    owner: named
     group: named
   when: ansible_os_family == "RedHat"
 
