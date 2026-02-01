@@ -12,12 +12,12 @@
     update_cache: true
   when: ansible_os_family == "Debian"
 
+# Use command instead of yum module to avoid Python 2 rpm bindings when Ansible runs on Python 3
 - name: Install inotify-tools and rsync (Red Hat / CentOS)
-  ansible.builtin.dnf:
-    name:
-      - inotify-tools
-      - rsync
-    state: present
+  ansible.builtin.command:
+    cmd: yum install -y inotify-tools rsync
+  register: _yum_install
+  changed_when: "'Installed' in _yum_install.stdout or 'Updated' in _yum_install.stdout"
   when: ansible_os_family == "RedHat"
 
 - name: Deploy inotify watcher script
