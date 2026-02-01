@@ -9,19 +9,20 @@
   when: ansible_os_family == "Debian"
 
 - name: Install named9 (BIND9) on remote (Red Hat / CentOS)
-  ansible.builtin.package:
+  ansible.builtin.dnf:
     name: bind
     state: present
   when: ansible_os_family == "RedHat"
 
-- name: Install rsync on remote (required for synchronize)
-  ansible.builtin.package:
+- name: Install rsync on remote (required for synchronize) (Debian)
+  ansible.builtin.apt:
     name: rsync
     state: present
+    update_cache: true
   when: ansible_os_family == "Debian"
 
 - name: Install rsync on remote (Red Hat / CentOS)
-  ansible.builtin.package:
+  ansible.builtin.dnf:
     name: rsync
     state: present
   when: ansible_os_family == "RedHat"
