@@ -40,7 +40,7 @@
     dest: "{{ named_remote_domains_dir }}/"
     delete: true
     recursive: true
-    rsync_opts: "{{ named_sync_rsync_excludes | map('regex_replace', '^', '--exclude=') | list }}"
+    rsync_opts: "{{ ['--exclude=/data/', '--exclude=*.jnl', '--exclude=*.jbk'] + (named_sync_rsync_excludes_extra | default([]) | map('regex_replace', '^', '--exclude=') | list) }}"
 
 - name: Set ownership on remote named.conf
   ansible.builtin.file:

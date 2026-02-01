@@ -29,8 +29,5 @@ named_master_named_conf: "/etc/named.conf"
 named_master_domains_dir: "/var/named"
 named_remote_named_conf: "/etc/named.conf"
 named_remote_domains_dir: "/var/named"
-# rsync exclude patterns (relative to named dir); data/ = exclude /var/named/data
-named_sync_rsync_excludes:
-  - "data/"
-  - "*.jnl"
-  - "*.jbk"
+# Extra rsync exclude patterns (added to built-in: /data/, *.jnl, *.jbk)
+named_sync_rsync_excludes_extra: []
