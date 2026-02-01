@@ -15,6 +15,8 @@ named_sync_remote_hosts: "named_slaves"
 named_sync_playbook_project_path: "/opt/named-master-sync"
 named_sync_playbook_file: "playbooks/sync_zones_to_remote.yml"
 named_sync_inventory_path: "inventory.yml"
+# Optional: path to Python venv with Ansible (e.g. /opt/ansible-venv). When set, watcher uses $path/bin/ansible-playbook.
+named_ansible_venv_path: ""
 named_inotify_watch_script_path: "/usr/local/bin"
 # Lock file to prevent concurrent sync runs (flock)
 named_inotify_lock_file: "/var/run/named-inotify-watch.lock"

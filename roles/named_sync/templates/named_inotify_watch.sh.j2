@@ -9,6 +9,7 @@ LOCKFILE="{{ named_inotify_lock_file }}"
 PROJECT_DIR="{{ named_sync_playbook_project_path }}"
 PLAYBOOK="{% if named_sync_playbook_file is match('^/') %}{{ named_sync_playbook_file }}{% else %}{{ named_sync_playbook_project_path }}/{{ named_sync_playbook_file }}{% endif %}"
 INVENTORY="{% if named_sync_inventory_path is match('^/') %}{{ named_sync_inventory_path }}{% else %}{{ named_sync_playbook_project_path }}/{{ named_sync_inventory_path }}{% endif %}"
+ANSIBLE_PLAYBOOK="{% if named_ansible_venv_path %}{{ named_ansible_venv_path }}/bin/ansible-playbook{% else %}ansible-playbook{% endif %}"
 LOG_TAG="named-inotify-watch"
 
 log() { echo "[$(date -Iseconds)] [$LOG_TAG] $*"; }
@@ -33,8 +34,13 @@ if [[ ! -f "$PLAYBOOK" ]]; then
   exit 1
 fi
 
+if ! command -v "$ANSIBLE_PLAYBOOK" &>/dev/null; then
+  log "ERROR: ansible-playbook not found at $ANSIBLE_PLAYBOOK"
+  exit 1
+fi
+
 log "Watching: ${WATCH_PATHS[*]} (trigger: {{ named_inotify_trigger_paths | join(', ') }})"
-log "Playbook: $PLAYBOOK Inventory: $INVENTORY"
+log "Playbook: $PLAYBOOK Inventory: $INVENTORY Ansible: $ANSIBLE_PLAYBOOK"
 
 while true; do
   inotifywait -q -e modify,create,delete,move -r \
@@ -49,7 +55,7 @@ while true; do
           exit 0
         fi
         log "Running sync playbook..."
-        if cd "$PROJECT_DIR" && ansible-playbook -i "$INVENTORY" "$PLAYBOOK"; then
+        if cd "$PROJECT_DIR" && "$ANSIBLE_PLAYBOOK" -i "$INVENTORY" "$PLAYBOOK"; then
           log "Sync playbook completed successfully"
         else
           log "Sync playbook failed with exit code $?"

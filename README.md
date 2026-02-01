@@ -72,7 +72,8 @@ The watcher runs this automatically when `/etc/named.conf` or `/var/named/domain
 - **Mode:** `named_provision_master` – when true, run provision tasks; when false, run sync tasks (default: false).
 
 - **Provision (master):**  
-  `named_inotify_watch_paths`, `named_inotify_trigger_paths`, `named_sync_playbook_project_path`, `named_sync_playbook_file`, `named_sync_inventory_path`, `named_inotify_watch_script_path`, `named_watcher_user`, `named_watcher_group`.
+  `named_inotify_watch_paths`, `named_inotify_trigger_paths`, `named_sync_playbook_project_path`, `named_sync_playbook_file`, `named_sync_inventory_path`, `named_inotify_watch_script_path`, `named_watcher_user`, `named_watcher_group`.  
+  **`named_ansible_venv_path`** – Optional. Path to a Python venv where Ansible is installed (e.g. `/opt/ansible-venv`). When set, the watcher runs `$path/bin/ansible-playbook` instead of `ansible-playbook` from PATH.
 
 - **Sync (remote):**  
   `named_master_named_conf`, `named_master_domains_dir`, `named_remote_named_conf`, `named_remote_domains_dir`, `named_sync_remote_hosts`.
