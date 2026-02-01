@@ -40,9 +40,7 @@
     dest: "{{ named_remote_domains_dir }}/"
     delete: true
     recursive: true
-    rsync_opts:
-      - "--exclude=*.jnl"
-      - "--exclude=*.jbk"
+    rsync_opts: "{{ named_sync_rsync_excludes | map('regex_replace', '^', '--exclude=') | list }}"
 
 - name: Set ownership on remote named.conf
   ansible.builtin.file:
@@ -67,6 +65,14 @@
     owner: root
     group: named
   when: ansible_os_family == "RedHat"
+
+- name: Ensure named data directory exists on remote (writable by named for named.run)
+  ansible.builtin.file:
+    path: "{{ named_remote_domains_dir }}/data"
+    state: directory
+    mode: "0775"
+    owner: root
+    group: "{{ 'bind' if ansible_os_family == 'Debian' else 'named' }}"
 
 - name: Reload named on remote
   ansible.builtin.systemd:
