@@ -1,17 +1,22 @@
 ---
-# Provision the DNS master: inotify-tools + watcher script + systemd service.
+# Provision the DNS master: inotify-tools, rsync, watcher script + systemd service.
 # BIND (named) is not installed here; assume it is already configured.
+# rsync is required on the master so the sync playbook (synchronize module) can push zones to the remote.
 
-- name: Install inotify-tools (Debian)
+- name: Install inotify-tools and rsync (Debian)
   ansible.builtin.apt:
-    name: inotify-tools
+    name:
+      - inotify-tools
+      - rsync
     state: present
     update_cache: true
   when: ansible_os_family == "Debian"
 
-- name: Install inotify-tools (Red Hat / CentOS)
+- name: Install inotify-tools and rsync (Red Hat / CentOS)
   ansible.builtin.package:
-    name: inotify-tools
+    name:
+      - inotify-tools
+      - rsync
     state: present
   when: ansible_os_family == "RedHat"
 
