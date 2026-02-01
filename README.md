@@ -41,13 +41,19 @@ ansible-playbook playbooks/provision_master.yml
 
 The playbook runs on **localhost** (no inventory file needed). It installs inotify-tools, deploys the watcher script, and starts the systemd service. Ensure BIND and your config (`/etc/named.conf`, `/var/named/domains/`) are already in place.
 
-### 2. Prepare inventory (for sync)
+### 2. Prepare inventory and SSH (for sync)
 
 For the watcher to sync to remote(s), create an inventory on the master listing the slave(s):
 
 ```bash
 cp inventory.example.yml inventory.yml
 # Edit: set named_slaves with ansible_host (and named_sync_playbook_project_path if different).
+```
+
+Ensure the master can SSH to the slave as the user in the inventory (e.g. root or ansible). **Host key verification:** `ansible.cfg` sets `host_key_checking = False` so the watcher can run the sync playbook non-interactively. Alternatively, add the slave to the master’s `known_hosts` (as the user that runs the watcher, usually root):
+
+```bash
+ssh-keyscan -H <dns-slave-ip> >> ~root/.ssh/known_hosts
 ```
 
 ### 3. Sync manually (optional)
