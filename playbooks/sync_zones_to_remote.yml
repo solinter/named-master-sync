@@ -1,0 +1,9 @@
+---
+# Sync zones to remote: run from the master when inotify detects changes (or run manually).
+# Usage (on master): ansible-playbook -i inventory.yml playbooks/sync_zones_to_remote.yml
+
+- name: Sync named zones and config to remote server(s)
+  hosts: "{{ named_sync_remote_hosts | default('named_slaves') }}"
+  become: true
+  roles:
+    - role: named_sync

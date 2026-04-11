@@ -1,0 +1,68 @@
+#!/bin/bash
+# Watches named config and zone dir; runs zone sync playbook on changes.
+# By default: /etc/named.conf and /var/named/
+
+set -euo pipefail
+
+WATCH_PATHS=( {{ named_inotify_watch_paths | map('quote') | join(' ') }} )
+LOCKFILE="{{ named_inotify_lock_file }}"
+PROJECT_DIR="{{ named_sync_playbook_project_path }}"
+PLAYBOOK="{% if named_sync_playbook_file is match('^/') %}{{ named_sync_playbook_file }}{% else %}{{ named_sync_playbook_project_path }}/{{ named_sync_playbook_file }}{% endif %}"
+INVENTORY="{% if named_sync_inventory_path is match('^/') %}{{ named_sync_inventory_path }}{% else %}{{ named_sync_playbook_project_path }}/{{ named_sync_inventory_path }}{% endif %}"
+ANSIBLE_PLAYBOOK="{% if named_ansible_venv_path %}{{ named_ansible_venv_path }}/bin/ansible-playbook{% else %}ansible-playbook{% endif %}"
+LOG_TAG="named-inotify-watch"
+
+log() { echo "[$(date -Iseconds)] [$LOG_TAG] $*"; }
+
+should_trigger() {
+  local path="$1"
+  while IFS= read -r prefix; do
+    if [[ "$path" == "$prefix" ]] || [[ "$path" == "$prefix/"* ]]; then
+      return 0
+    fi
+  done <<< "{{ named_inotify_trigger_paths | join('\n') }}"
+  return 1
+}
+
+if [[ ! -d "$PROJECT_DIR" ]]; then
+  log "ERROR: Project dir $PROJECT_DIR does not exist"
+  exit 1
+fi
+
+if [[ ! -f "$PLAYBOOK" ]]; then
+  log "ERROR: Playbook $PLAYBOOK not found"
+  exit 1
+fi
+
+if ! command -v "$ANSIBLE_PLAYBOOK" &>/dev/null; then
+  log "ERROR: ansible-playbook not found at $ANSIBLE_PLAYBOOK"
+  exit 1
+fi
+
+log "Watching: ${WATCH_PATHS[*]} (trigger: {{ named_inotify_trigger_paths | join(', ') }})"
+log "Playbook: $PLAYBOOK Inventory: $INVENTORY Ansible: $ANSIBLE_PLAYBOOK"
+
+while true; do
+  inotifywait -q -e modify,create,delete,move -r \
+    --format '%w%f' \
+    "${WATCH_PATHS[@]}" 2>/dev/null | while read -r path; do
+    if should_trigger "$path"; then
+      log "Change detected: $path"
+      (
+        exec 200>"$LOCKFILE"
+        if ! flock -n 200; then
+          log "Sync already in progress, skipping this event"
+          exit 0
+        fi
+        log "Running sync playbook..."
+        if cd "$PROJECT_DIR" && "$ANSIBLE_PLAYBOOK" -i "$INVENTORY" "$PLAYBOOK"; then
+          log "Sync playbook completed successfully"
+        else
+          log "Sync playbook failed with exit code $?"
+        fi
+        rm -f "$LOCKFILE"
+      )
+      break
+    fi
+  done
+done

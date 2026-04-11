@@ -1,0 +1,42 @@
+---
+# Provision the DNS master: inotify-tools, rsync, watcher script + systemd service.
+# BIND (named) is not installed here; assume it is already configured.
+# rsync is required on the master so the sync playbook (synchronize module) can push zones to the remote.
+
+- name: Install inotify-tools and rsync (Debian)
+  ansible.builtin.apt:
+    name:
+      - inotify-tools
+      - rsync
+    state: present
+    update_cache: true
+  when: ansible_os_family == "Debian"
+
+# Use command instead of yum module to avoid Python 2 rpm bindings when Ansible runs on Python 3
+- name: Install inotify-tools and rsync (Red Hat / CentOS)
+  ansible.builtin.command:
+    cmd: yum install -y inotify-tools rsync
+  register: _yum_install
+  changed_when: "'Installed' in _yum_install.stdout or 'Updated' in _yum_install.stdout"
+  when: ansible_os_family == "RedHat"
+
+- name: Deploy inotify watcher script
+  ansible.builtin.template:
+    src: named_inotify_watch.sh.j2
+    dest: "{{ named_inotify_watch_script_path }}/named_inotify_watch.sh"
+    mode: "0755"
+    owner: "{{ named_watcher_user }}"
+    group: "{{ named_watcher_group }}"
+
+- name: Deploy named-inotify-watch systemd service
+  ansible.builtin.template:
+    src: named-inotify-watch.service.j2
+    dest: /etc/systemd/system/named-inotify-watch.service
+    mode: "0644"
+
+- name: Start and enable named-inotify-watch
+  ansible.builtin.systemd:
+    name: named-inotify-watch
+    state: started
+    enabled: true
+    daemon_reload: true

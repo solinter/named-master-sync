@@ -1,0 +1,18 @@
+[Unit]
+Description=Watch named config and sync zones to remote on change
+After=network-online.target named.service bind9.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User={{ named_watcher_user }}
+Group={{ named_watcher_group }}
+ExecStart={{ named_inotify_watch_script_path }}/named_inotify_watch.sh
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=named-inotify-watch
+
+[Install]
+WantedBy=multi-user.target

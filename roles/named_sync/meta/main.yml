@@ -1,0 +1,30 @@
+---
+galaxy_info:
+  role_name: named_sync
+  author: named-master-sync
+  description: Provision named master (inotify watcher) and sync zones to remote
+  license: MIT
+  min_ansible_version: "2.9"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - focal
+        - jammy
+        - noble
+    - name: Debian
+      versions:
+        - buster
+        - bullseye
+        - bookworm
+    - name: EL
+      versions:
+        - "7"
+        - "8"
+        - "9"
+    - name: CentOS
+      versions:
+        - "7"
+        - "8"
+        - "9"
+
+dependencies: []

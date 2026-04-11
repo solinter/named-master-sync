@@ -1,0 +1,10 @@
+---
+# Unified role: provision master (inotify watcher) or sync zones to remote.
+# Set named_provision_master: true on the master host to run provision tasks.
+- name: Include provision master tasks
+  ansible.builtin.include_tasks: provision_master.yml
+  when: named_provision_master | default(false) | bool
+
+- name: Include sync zones to remote tasks
+  ansible.builtin.include_tasks: sync_zones.yml
+  when: not (named_provision_master | default(false) | bool)

@@ -1,0 +1,24 @@
+# Example inventory. Copy to inventory.yml and adjust.
+# The master runs the inotify watcher; when /etc/named.conf or /var/named/ change,
+# it runs playbooks/sync_zones_to_remote.yml to push zones to named_slaves.
+
+all:
+  children:
+    named_masters:
+      hosts:
+        dns-master:
+          ansible_host: 192.168.1.10
+          named_sync_playbook_project_path: /opt/named-master-sync
+
+    named_slaves:
+      hosts:
+        dns-slave:
+          ansible_host: 192.168.1.11
+      # Optional: override remote paths (defaults: /etc/named.conf, /var/named)
+      # vars:
+      #   named_remote_named_conf: /etc/named.conf
+      #   named_remote_domains_dir: /var/named
+
+  vars:
+    ansible_user: root
+    ansible_ssh_private_key_file: ~/.ssh/id_rsa
