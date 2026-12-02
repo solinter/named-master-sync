@@ -41,6 +41,13 @@
     state: absent
   when: ansible_facts['os_family'] == 'Debian'
 
+- name: Configure automatic DNSSEC validation on Debian/Ubuntu
+  ansible.builtin.replace:
+    path: "{{ named_remote_named_conf }}"
+    regexp: '^\s*dnssec-validation\s+yes\s*;'
+    replace: '    dnssec-validation auto;'
+  when: ansible_facts['os_family'] == 'Debian'
+
 - name: Copy zone files (domains dir) from master to remote
   ansible.builtin.synchronize:
     src: "{{ named_master_domains_dir }}/"
