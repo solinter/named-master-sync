@@ -58,8 +58,8 @@
 - name: Configure BIND managed keys directory on Ubuntu
   ansible.builtin.replace:
     path: "{{ named_remote_named_conf }}"
-    regexp: '(^\s*directory\s+"/var/named"\s*;)'
-    replace: '\1\n    managed-keys-directory "/var/cache/bind";'
+    regexp: '^([ \t]*managed-keys-directory[ \t]+)"[^"]+"[ \t]*;'
+    replace: '\1"/var/cache/bind";'
   when: ansible_facts['os_family'] == 'Debian'
 
 - name: Ensure Ubuntu BIND runtime directory is writable
