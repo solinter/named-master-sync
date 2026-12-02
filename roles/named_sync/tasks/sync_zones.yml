@@ -34,6 +34,13 @@
     mode: "0644"
     remote_src: false
 
+- name: Remove obsolete DNSSEC option on Debian/Ubuntu slave
+  ansible.builtin.lineinfile:
+    path: "{{ named_remote_named_conf }}"
+    regexp: '^\s*dnssec-enable\s+.*;\s*$'
+    state: absent
+  when: ansible_facts['os_family'] == 'Debian'
+
 - name: Copy zone files (domains dir) from master to remote
   ansible.builtin.synchronize:
     src: "{{ named_master_domains_dir }}/"
@@ -73,6 +80,11 @@
     mode: "0775"
     owner: root
     group: "{{ 'bind' if ansible_os_family == 'Debian' else 'named' }}"
+
+- name: Validate BIND configuration and zones
+  ansible.builtin.command:
+    cmd: "named-checkconf -z {{ named_remote_named_conf }}"
+  changed_when: false
 
 - name: Reload named on remote
   ansible.builtin.systemd:
