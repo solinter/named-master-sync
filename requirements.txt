@@ -1,0 +1,6 @@
+# Ansible for the controller (the DNS master that runs the watcher).
+# ansible-core 2.21 needs Python >= 3.12 on the controller and supports
+# current target Pythons (3.12, 3.13, 3.14). Older Ansible (2.9 to 2.11) cannot
+# manage targets on Python 3.12+ and fails with:
+#   No module named 'ansible.module_utils.six.moves'
+ansible-core>=2.21,<2.22

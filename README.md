@@ -32,6 +32,28 @@ One role **`named_sync`** with two modes:
 
 ## Quick start
 
+### 0. Install Ansible on the master (venv)
+
+The master is the Ansible controller. It needs **Python 3.12+** and the ansible-core version pinned in `requirements.txt`. Do not use the system Python 3.6 on EL7/EL8: the newest Ansible that runs on it (2.11) cannot manage slaves that run Python 3.12 or newer (Debian 13, Ubuntu 24.04+, Fedora, RHEL 10).
+
+Get Python 3.12 on the master:
+
+- **EL8 (RHEL / Rocky / Alma 8.10):** `dnf install -y python3.12`
+- **EL9:** `dnf install -y python3.12`
+- **EL7 / CentOS 7:** no packaged Python 3.12. Use [uv](https://docs.astral.sh/uv/) to get a standalone build: `uv python install 3.12`, then create the venv with `uv venv --python 3.12 ansible-venv` instead of the `python3.12 -m venv` line below.
+
+Create the venv and install Ansible plus the `ansible.posix` collection (needed for `synchronize`):
+
+```bash
+cd /opt/named-master-sync
+python3.12 -m venv ansible-venv
+./ansible-venv/bin/pip install -U pip
+./ansible-venv/bin/pip install -r requirements.txt
+./ansible-venv/bin/ansible-galaxy collection install -r requirements.yml
+```
+
+Use `./ansible-venv/bin/ansible-playbook` in the commands below. When you provision the master, pass `-e named_ansible_venv_path=/opt/named-master-sync/ansible-venv` so the watcher uses the same Ansible.
+
 ### 1. Provision the master (on the master machine)
 
 Deploy this repo on the master (e.g. `/opt/named-master-sync`), then **on the master** run:
@@ -85,5 +107,9 @@ See **`roles/named_sync/defaults/main.yml`** for defaults.
 ## Requirements
 
 - Debian, Ubuntu, CentOS 7/8/9, or RHEL.
-- Master: Ansible installed so the watcher can run `ansible-playbook`.
+- Master: Python 3.12+ with ansible-core from `requirements.txt` and the collections from `requirements.yml` (see step 0).
 - SSH from master to remote(s); key-based auth and sudo recommended.
+
+## Troubleshooting
+
+- **`ModuleNotFoundError: No module named 'ansible.module_utils.six.moves'`** during Gathering Facts: the master runs an Ansible that is too old for the slave's Python (3.12+). Ansible 2.9 to 2.11 bundle a `six` that newer Pythons can no longer import. Rebuild the venv as in step 0.
