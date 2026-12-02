@@ -48,6 +48,29 @@
     replace: '    dnssec-validation auto;'
   when: ansible_facts['os_family'] == 'Debian'
 
+- name: Use Ubuntu writable directory for BIND logging
+  ansible.builtin.replace:
+    path: "{{ named_remote_named_conf }}"
+    regexp: 'file\s+"data/named\.run"'
+    replace: 'file "/var/cache/bind/named.run"'
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Configure BIND managed keys directory on Ubuntu
+  ansible.builtin.replace:
+    path: "{{ named_remote_named_conf }}"
+    regexp: '(^\s*directory\s+"/var/named"\s*;)'
+    replace: '\1\n    managed-keys-directory "/var/cache/bind";'
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Ensure Ubuntu BIND runtime directory is writable
+  ansible.builtin.file:
+    path: /var/cache/bind
+    state: directory
+    owner: bind
+    group: bind
+    mode: "0750"
+  when: ansible_facts['os_family'] == 'Debian'
+
 - name: Copy zone files (domains dir) from master to remote
   ansible.builtin.synchronize:
     src: "{{ named_master_domains_dir }}/"
