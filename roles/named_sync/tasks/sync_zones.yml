@@ -95,6 +95,25 @@
     owner: root
     group: "{{ 'bind' if ansible_os_family == 'Debian' else 'named' }}"
 
+- name: Configure AppArmor access to synchronized BIND zones
+  ansible.builtin.blockinfile:
+    path: /etc/apparmor.d/local/usr.sbin.named
+    create: true
+    mode: "0644"
+    marker: "# {mark} ANSIBLE MANAGED BIND ZONES"
+    block: |
+      /var/named/ r,
+      /var/named/** r,
+  register: named_apparmor_config
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Reload BIND AppArmor profile
+  ansible.builtin.command:
+    cmd: apparmor_parser -r /etc/apparmor.d/usr.sbin.named
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - named_apparmor_config.changed
+
 - name: Validate BIND configuration and zones
   ansible.builtin.command:
     cmd: "named-checkconf -z {{ named_remote_named_conf }}"
