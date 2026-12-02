@@ -1,0 +1,6 @@
+---
+# Collections needed on the controller. ansible-core does not ship
+# synchronize; ansible.builtin.synchronize redirects to ansible.posix.synchronize.
+# Install with: ansible-galaxy collection install -r requirements.yml
+collections:
+  - name: ansible.posix
