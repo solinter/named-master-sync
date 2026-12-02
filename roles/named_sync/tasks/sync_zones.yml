@@ -72,12 +72,26 @@
   when: ansible_facts['os_family'] == 'Debian'
 
 - name: Copy zone files (domains dir) from master to remote
-  ansible.builtin.synchronize:
+  ansible.posix.synchronize:
     src: "{{ named_master_domains_dir }}/"
     dest: "{{ named_remote_domains_dir }}/"
     delete: true
     recursive: true
-    rsync_opts: "{{ ['--exclude=/data/', '--exclude=*.jnl', '--exclude=*.jbk'] + (named_sync_rsync_excludes_extra | default([]) | map('regex_replace', '^', '--exclude=') | list) }}"
+    rsync_opts: >-
+      {{
+        ['--exclude=/data/', '--exclude=*.jnl', '--exclude=*.jbk']
+        + (
+            ['--chown=root:bind', '--chmod=Dg+rx,Fg+r']
+            if ansible_facts['os_family'] == 'Debian'
+            else []
+          )
+        + (
+            named_sync_rsync_excludes_extra
+            | default([])
+            | map('regex_replace', '^', '--exclude=')
+            | list
+          )
+      }}
 
 - name: Remove RHEL-specific BIND includes on Debian/Ubuntu
   ansible.builtin.lineinfile:
@@ -141,6 +155,14 @@
   ansible.builtin.command:
     cmd: "named-checkconf -z {{ named_remote_named_conf }}"
   changed_when: false
+
+- name: Validate BIND zones as bind user
+  ansible.builtin.command:
+    cmd: "named-checkconf -z {{ named_remote_named_conf }}"
+  become: true
+  become_user: bind
+  changed_when: false
+  when: ansible_facts['os_family'] == 'Debian'
 
 - name: Reload named on remote
   ansible.builtin.systemd:
