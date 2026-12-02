@@ -13,6 +13,8 @@ RestartSec=5
 StandardOutput=journal
 StandardError=journal
 SyslogIdentifier=named-inotify-watch
+Environment="LANG=en_US.utf8"
+Environment="LC_ALL=en_US.utf8"
 
 [Install]
 WantedBy=multi-user.target
