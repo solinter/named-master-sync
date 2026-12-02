@@ -49,6 +49,13 @@
     recursive: true
     rsync_opts: "{{ ['--exclude=/data/', '--exclude=*.jnl', '--exclude=*.jbk'] + (named_sync_rsync_excludes_extra | default([]) | map('regex_replace', '^', '--exclude=') | list) }}"
 
+- name: Remove RHEL-specific BIND includes on Debian/Ubuntu
+  ansible.builtin.lineinfile:
+    path: "{{ named_remote_named_conf }}"
+    regexp: '^\s*include\s+"/etc/named\.(rfc1912\.zones|root\.key)";\s*$'
+    state: absent
+  when: ansible_facts['os_family'] == 'Debian'
+
 - name: Set ownership on remote named.conf
   ansible.builtin.file:
     path: "{{ named_remote_named_conf }}"
